@@ -113,24 +113,36 @@ flowchart LR
 
 ## 🚀 Run it locally
 
-```bash
-pnpm install
-cp .env.example .env        # fill in DATABASE_URL, JWT_SECRET, LLM_API_KEY
-```
-
-Rebuild the full local corpus (MariaDB + migrations + seed + lineage graph) in one shot:
+One command sets up everything except your secrets:
 
 ```bash
-bash scripts/restore-local-db.sh
+bash scripts/setup.sh
 ```
 
-Then:
+That checks for Node.js and pnpm, installs dependencies with `pnpm install`,
+and creates `.env` from `.env.example` if you don't have one yet. Then fill
+in the three values in `.env` (`DATABASE_URL`, `JWT_SECRET`, `LLM_API_KEY` —
+see the deployment table below) and start the app:
 
 ```bash
 pnpm dev        # develop
 pnpm test       # 21 tests — ingestion, answering, lineage rules, evaluation
 pnpm check      # typecheck
 pnpm build      # production build
+```
+
+Want the full local corpus too (MariaDB + migrations + seed + lineage graph)?
+Run setup with the database step included — it needs the three `.env` values
+filled in first:
+
+```bash
+bash scripts/setup.sh --with-db
+```
+
+Or rebuild the corpus any time later, on its own:
+
+```bash
+bash scripts/restore-local-db.sh
 ```
 
 Inspect the corpus lineage graph any time:
@@ -163,7 +175,7 @@ Production runs on **Vercel + TiDB Cloud Serverless** — full step-by-step in [
 | `server/dhruv/` | The intelligence layer — ingestion, lineage, retrieval, answering, validation, evaluation |
 | `client/src/` | React app — question composer, answer cards with trust indicators, lineage & timeline previews |
 | `drizzle/` | Schema + migrations |
-| `scripts/` | Corpus seed, embedding backfill, lineage graph dump, local DB restore |
+| `scripts/` | One-command setup, corpus seed, embedding backfill, lineage graph dump, local DB restore |
 | `api/index.ts` | Vercel serverless entry (shares the `createApp()` factory with the standalone server) |
 | `PROJECT_CONTEXT.md` | Product purpose, scope, terminology |
 | `MERAHAQ_RULES.md` | The non-negotiable evidence & safety rules |
