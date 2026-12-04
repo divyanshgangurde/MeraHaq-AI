@@ -230,6 +230,21 @@ const resolveBaseUrl = (): { base: string; legacyForge: boolean } => {
 
 const resolveApiKey = () => ENV.llmApiKey || ENV.forgeApiKey;
 
+// Embeddings may live on a different provider than chat (e.g. chat on Groq,
+// which has no embeddings endpoint, embeddings on OpenRouter). Both settings
+// fall back to the chat provider when unset.
+const resolveEmbeddingBaseUrl = (): { base: string; legacyForge: boolean } => {
+  if (ENV.embeddingBaseUrl && ENV.embeddingBaseUrl.trim().length > 0) {
+    return {
+      base: ENV.embeddingBaseUrl.replace(/\/$/, ""),
+      legacyForge: false,
+    };
+  }
+  return resolveBaseUrl();
+};
+
+const resolveEmbeddingApiKey = () => ENV.embeddingApiKey || resolveApiKey();
+
 const resolveApiUrl = () => {
   const { base, legacyForge } = resolveBaseUrl();
   return legacyForge ? `${base}/v1/chat/completions` : `${base}/chat/completions`;
@@ -488,9 +503,9 @@ export async function createEmbeddings(
   inputs: string[],
 ): Promise<number[][] | null> {
   if (inputs.length === 0) return [];
-  if (!resolveApiKey()) return null;
+  if (!resolveEmbeddingApiKey()) return null;
 
-  const { base, legacyForge } = resolveBaseUrl();
+  const { base, legacyForge } = resolveEmbeddingBaseUrl();
   const url = legacyForge ? `${base}/v1/embeddings` : `${base}/embeddings`;
 
   const vectors: number[][] = [];
@@ -501,7 +516,7 @@ export async function createEmbeddings(
         method: "POST",
         headers: {
           "content-type": "application/json",
-          authorization: `Bearer ${resolveApiKey()}`,
+          authorization: `Bearer ${resolveEmbeddingApiKey()}`,
         },
         body: JSON.stringify({ model: ENV.embeddingModel, input: batch }),
       });

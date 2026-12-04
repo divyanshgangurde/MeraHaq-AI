@@ -21,6 +21,12 @@ export const ENV = {
   // system degrades to lexical + term-overlap ranking when unset/failing.
   embeddingModel:
     process.env.EMBEDDING_MODEL ?? "openai/text-embedding-3-small",
+  // Optional split-provider settings for embeddings. When the chat provider
+  // offers no embeddings endpoint (e.g. Groq), point these at a provider
+  // that does (e.g. OpenRouter). Both fall back to the LLM_* settings when
+  // unset, preserving the single-provider setup.
+  embeddingBaseUrl: process.env.EMBEDDING_BASE_URL ?? "",
+  embeddingApiKey: process.env.EMBEDDING_API_KEY ?? "",
   // Local-disk object storage root (replaces the Manus Forge S3 flow).
   storageDir: process.env.STORAGE_DIR ?? "",
   // Legacy Manus Forge settings, kept only as a fallback when the LLM_*
