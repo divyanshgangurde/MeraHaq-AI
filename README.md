@@ -18,6 +18,8 @@
 
 </div>
 
+![MeraHaq AI demo](docs/merahaq-demo.gif)
+
 ---
 
 ## 🚨 The problem this solves
